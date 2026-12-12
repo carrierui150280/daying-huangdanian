@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text A 黄大年 · 重点短语与句型（课堂展示）</title>
+<style>
+  :root{
+    --bg:#faf8f4;
+    --ink:#1b2a3d;
+    --ink-soft:#55504a;
+    --muted:#8a837a;
+    --navy:#1f3a5f;
+    --orange:#e2711d;
+    --line:#e6e0d6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    overflow:hidden;
+  }
+  .deck{position:relative;height:100vh;height:100dvh;width:100vw;}
+
+  .slide{
+    position:absolute;inset:0;
+    display:none;flex-direction:column;
+    padding:5vh 6vw 10vh;
+    overflow:hidden;
+  }
+  .slide.active{display:flex;}
+
+  .slide-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:1.5vh;margin-bottom:3vh;flex:0 0 auto;
+  }
+  .slide-head .sec{
+    font-size:clamp(14px,1.05vw,19px);letter-spacing:.14em;color:var(--orange);font-weight:700;
+  }
+  .slide-head .part{
+    font-size:clamp(12px,.9vw,15px);letter-spacing:.18em;color:#b3aca1;
+  }
+
+  /* 短语列表 */
+  .items{
+    flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;
+    gap:2.8vh;min-height:0;
+  }
+  .item{
+    border-left:5px solid var(--orange);
+    padding-left:1.2vw;
+  }
+  .en{
+    font-family:Georgia,"Times New Roman",serif;font-weight:700;color:var(--navy);
+    font-size:clamp(28px,2.55vw,46px);line-height:1.3;
+  }
+  .zh{
+    margin-top:.4vh;color:var(--ink-soft);
+    font-size:clamp(19px,1.55vw,28px);line-height:1.4;
+  }
+  .tag{
+    display:inline-block;margin-left:.8em;padding:.02em .55em;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    font-size:.6em;font-weight:600;letter-spacing:.04em;line-height:1.7;
+    color:var(--orange);background:#fdf1e6;border:1px solid #f0c9a8;border-radius:999px;
+    vertical-align:.08em;
+  }
+  .ex{
+    margin-top:.3vh;color:var(--muted);
+    font-family:Georgia,"Times New Roman",serif;font-style:italic;
+    font-size:clamp(16px,1.1vw,21px);line-height:1.45;
+  }
+  .ex::before{content:"“";}
+  .ex::after{content:"”";}
+
+  /* 句型 */
+  .patterns{
+    flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;
+    gap:4.6vh;min-height:0;
+  }
+  .pat{border-left:5px solid var(--orange);padding-left:1.2vw;}
+  .p-en{
+    font-family:Georgia,"Times New Roman",serif;font-weight:700;color:var(--navy);
+    font-size:clamp(26px,2.4vw,44px);line-height:1.35;
+  }
+  .p-en u{text-decoration:none;background:linear-gradient(transparent 64%,#ffe3c9 64%);}
+  .p-zh{
+    margin-top:.8vh;color:var(--ink-soft);
+    font-size:clamp(18px,1.45vw,26px);line-height:1.45;
+  }
+  .p-use{
+    margin-top:.6vh;color:var(--muted);font-size:clamp(15px,1.1vw,20px);line-height:1.5;
+  }
+  .p-use b{color:var(--orange);font-weight:600;}
+
+  /* 封面、章节页、结束页 */
+  .slide.cover,.slide.divider,.slide.end{
+    align-items:center;justify-content:center;text-align:center;
+  }
+  .slide.cover{
+    background:
+      radial-gradient(circle at 18% 22%, rgba(226,113,29,.10), transparent 42%),
+      radial-gradient(circle at 82% 78%, rgba(31,58,95,.10), transparent 45%),
+      var(--bg);
+  }
+  .cover h1{
+    font-size:clamp(34px,4.4vw,74px);line-height:1.22;color:var(--navy);
+    font-weight:800;letter-spacing:.01em;
+  }
+  .cover h1 .sub{
+    display:block;margin-top:2vh;font-family:Georgia,serif;font-weight:400;
+    font-size:clamp(16px,1.5vw,26px);color:var(--ink-soft);letter-spacing:.02em;
+  }
+
+  .divider .d-num{
+    font-family:Georgia,serif;font-size:clamp(60px,7vw,120px);line-height:1;
+    color:transparent;-webkit-text-stroke:2px var(--orange);margin-bottom:2.4vh;
+    letter-spacing:.02em;
+  }
+  .divider h2{
+    font-size:clamp(30px,3.4vw,56px);color:var(--navy);font-weight:800;letter-spacing:.04em;
+  }
+  .divider .d-en{
+    margin-top:1.6vh;font-family:Georgia,serif;font-size:clamp(16px,1.4vw,24px);
+    color:var(--muted);letter-spacing:.12em;
+  }
+
+  .end .big-en{
+    font-family:Georgia,serif;font-size:clamp(30px,3.6vw,60px);color:var(--navy);
+  }
+
+  /* 底部控件 */
+  .bar{
+    position:absolute;left:0;right:0;bottom:0;height:8vh;
+    display:flex;align-items:center;justify-content:center;gap:18px;
+  }
+  .nav-btn{
+    cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--navy);
+    width:44px;height:44px;border-radius:50%;font-size:18px;line-height:1;
+    display:flex;align-items:center;justify-content:center;transition:.15s;
+  }
+  .nav-btn:hover{border-color:var(--navy);background:#f1f4f8;}
+  .counter{
+    font-size:14px;color:#a49d92;letter-spacing:.12em;min-width:80px;text-align:center;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .progress{
+    position:fixed;left:0;top:0;height:4px;background:var(--orange);
+    width:0;z-index:20;transition:width .25s ease;
+  }
+
+  @media (max-width:820px){
+    .slide{padding:4vh 6vw 10vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+    .items,.patterns{justify-content:flex-start;padding-top:1vh;}
+    .en{font-size:clamp(20px,4.2vw,28px);}
+    .zh{font-size:clamp(15px,3vw,19px);}
+    .ex{font-size:clamp(13px,2.6vw,16px);}
+    .p-en{font-size:clamp(19px,4vw,26px);}
+    .p-zh{font-size:clamp(14px,2.8vw,18px);}
+    .p-use{font-size:clamp(12px,2.4vw,15px);}
+    .items,.patterns{gap:2.2vh;}
+    .bar{height:7vh;}
+    .nav-btn{width:48px;height:48px;}
+  }
+
+  @media print{
+    body{overflow:visible;background:#fff;}
+    .deck{height:auto;}
+    .slide{
+      position:static;display:flex!important;height:auto;min-height:0;
+      page-break-after:always;break-after:page;
+      padding:12mm 10mm;
+    }
+    .bar,.progress{display:none;}
+    .slide-head{margin-bottom:14px;padding-bottom:7px;}
+    .en{font-size:16pt;}
+    .zh{font-size:11.5pt;}
+    .ex{font-size:9.5pt;}
+    .p-en{font-size:14pt;}
+    .p-zh{font-size:10.5pt;}
+    .p-use{font-size:9pt;}
+    .items,.patterns{gap:12px;}
+    .cover,.divider,.end{page-break-after:always;break-after:page;}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck"></div>
+
+<div class="bar">
+  <button class="nav-btn" id="prev" aria-label="上一页">‹</button>
+  <span class="counter" id="counter"></span>
+  <button class="nav-btn" id="next" aria-label="下一页">›</button>
+</div>
+
+<script>
+(function () {
+  /* ---------- 数据 ---------- */
+  var PHRASES = [
+    { en:"commemorate the 40th anniversary of", zh:"纪念……40 周年",
+      ex:"A film event commemorating the 40th anniversary of China's reform and opening up was held in Beijing." },
+    { en:"reform and opening up", zh:"改革开放",
+      ex:"...the 40th anniversary of China's reform and opening up" },
+    { en:"a series of", zh:"一系列",
+      ex:"The event aimed to introduce a series of newly produced quality Chinese films." },
+    { en:"inspirational stories", zh:"鼓舞人心的故事",
+      ex:"...tell the inspirational stories of the Chinese people." },
+    { en:"over the past four decades", zh:"在过去四十年间",
+      ex:"...how their lives have been transformed over the past four decades." },
+    { en:"depict the life of", zh:"描绘……的一生",
+      ex:"One movie that depicts the life of a great geophysicist..." },
+    { en:"catch the public's eye", zh:"引起公众关注",
+      ex:"...immediately caught the public's eye." },
+    { en:"pass sth down to sb", zh:"把……传给某人",
+      ex:"Both his parents... passed the passion down to their son." },
+    { en:"be admitted to", zh:"被……录取",
+      ex:"In 1978, Huang was admitted to Changchun Institute of Geology." },
+    { en:"complete one's studies", zh:"完成学业",
+      ex:"After completing his undergraduate and graduate studies..." },
+    { en:"stay on to teach", zh:"留校任教",
+      ex:"...he stayed on to teach at the school." },
+    { en:"go abroad for further studies", zh:"出国深造",
+      ex:"In 1992, Huang went to Britain for further studies." },
+    { en:"earn one's doctor's degree", zh:"获得博士学位",
+      ex:"He earned his doctor's degree in geophysics four years later." },
+    { en:"finish top of one's class", zh:"以全班第一毕业",
+      ex:"...finishing top of his class." },
+    { en:"remain committed to", zh:"始终心系；忠于",
+      ex:"During his stay in Britain, Huang remained committed to the motherland." },
+    { en:"give up one's position", zh:"放弃职位",
+      ex:"In 2008, Huang decided to give up his position in Britain." },
+    { en:"neither … nor …", zh:"既不……也不……",
+      ex:"The decision was neither a random choice nor an impulse." },
+    { en:"no matter how …", zh:"无论多么……",
+      ex:"No matter how successful he was abroad..." },
+    { en:"upon one's return", zh:"回国之后；一回来",
+      ex:"Upon his return to China, he was entrusted to work at Jilin University." },
+    { en:"be entrusted to do sth", zh:"受委托做某事",
+      ex:"...he was entrusted to work as a full-time professor." },
+    { en:"take part in", zh:"参加",
+      ex:"Over 400 nationwide scientists took part in the multidiscipline program." },
+    { en:"enable sb to do sth", zh:"使某人能够做某事",
+      ex:"...that would enable scientists to see through the earth's crust." },
+    { en:"see through / dig into", zh:"看透 / 挖进",
+      ex:"...without digging into it." },
+    { en:"waste no time", zh:"毫不耽搁",
+      ex:"Wasting no time, he holed up in his newly set-up laboratory." },
+    { en:"hole up in", zh:"埋头于；闭门不出",
+      ex:"...he holed up in his newly set-up laboratory." },
+    { en:"race against time", zh:"与时间赛跑",
+      ex:"Huang worked racing against time." },
+    { en:"at the last minute", zh:"在最后一刻",
+      ex:"...he typically caught late-night flights at the last minute." },
+    { en:"become accustomed to", zh:"习惯于",
+      ex:"Even his driver became accustomed to driving the scientist to the airport at midnight." },
+    { en:"be supposed to", zh:"本应该",
+      ex:"The office building where Huang worked was supposed to be completely locked up by night." },
+    { en:"be in urgent need of", zh:"急需",
+      ex:"China is in urgent need of 'lunatics'." },
+    { en:"pay off", zh:"得到回报；见效",
+      ex:"The lunatic's madness paid off." },
+    { en:"narrow the gap", zh:"缩小差距",
+      ex:"...helped China greatly narrow its gap with developed countries." },
+    { en:"fill the gap", zh:"填补空白",
+      ex:"...filling a number of technical gaps." },
+    { en:"work tirelessly", zh:"不知疲倦地工作",
+      ex:"Huang began fainting frequently while working tirelessly for his dream." },
+    { en:"miss the key window for treatment", zh:"错过治疗的关键窗口期",
+      ex:"...he missed the key window for treatment." },
+    { en:"make sacrifices", zh:"做出牺牲",
+      ex:"I want to be a pioneer who makes sacrifices." },
+    { en:"make sth easier for sb", zh:"使某事对某人而言更容易",
+      ex:"...make scientific work easier for future Chinese people." },
+    { en:"close one's eyes forever", zh:"永远闭上双眼（去世）",
+      ex:"On January 8, 2017, Huang closed his eyes forever." },
+    { en:"as if", zh:"仿佛；好像",
+      ex:"...as if they were waiting for Huang to return from a trip." },
+    { en:"leave sb in grief", zh:"使某人陷入悲痛",
+      ex:"...leaving the science community in grief." },
+    { en:"have sth in mind", zh:"把……放在心上",
+      ex:"Huang always had the motherland in mind." },
+    { en:"care about", zh:"在乎；在意",
+      ex:"...never cared about his personal wealth and interests." },
+    { en:"be embedded in", zh:"深深植根于",
+      ex:"Patriotism had been embedded deeply in Huang's bones." },
+    { en:"fulfil one's dream of", zh:"实现……的梦想",
+      ex:"...he fulfilled his dream of rejuvenating the Chinese nation." }
+  ];
+
+  var PATTERNS = [
+    { en:'A film event <u>commemorating the 40th anniversary of</u> China\'s reform and opening up was held in Beijing.',
+      zh:"一场纪念中国改革开放四十周年的电影活动在北京举行。",
+      use:"现在分词短语作后置定语，相当于 which commemorated，介绍活动、会议时最好用。" },
+    { en:'One movie <u>that depicts the life of</u> a great geophysicist immediately caught the public\'s eye.',
+      zh:"一部描绘伟大地球物理学家一生的电影，立刻引起了公众关注。",
+      use:"that 引导定语从句，先把「哪部电影」说清楚，再交代结果。" },
+    { en:'<u>Born in 1958 in Nanning, Guangxi</u>, Huang started to become interested in geophysics early in his childhood.',
+      zh:"黄大年 1958 年出生于广西南宁，童年时就对地球物理学产生了兴趣。",
+      use:"过去分词短语开头交代时间、地点，是人物介绍最省字的写法。" },
+    { en:'<u>It is the responsibility of our generation</u> to rejuvenate the Chinese nation.',
+      zh:"振兴中华民族，是我们这一代人的责任。",
+      use:"It is + 名词 + to do：形式主语，议论文万能句。" },
+    { en:'The decision was <u>neither</u> a random choice <u>nor</u> an impulse.',
+      zh:"这个决定既不是随意之选，也不是一时冲动。",
+      use:"neither … nor … 两者都否定；连接主语时，谓语与最近的主语一致。" },
+    { en:'<u>No matter how successful he was abroad</u>, the biggest satisfaction would be improving his home country.',
+      zh:"无论他在国外多么成功，最大的满足感都来自建设自己的祖国。",
+      use:"no matter how + 形容词/副词：先让步，再转折，作文里非常好用。" },
+    { en:'<u>To maximize his research time</u>, he typically caught late-night flights at the last minute.',
+      zh:"为了最大限度地利用研究时间，他常常赶最后一班夜间航班。",
+      use:"To do sth 置于句首表目的；注意逻辑主语要与主句一致。" },
+    { en:'His two assistants sat on chairs quietly <u>as if they were waiting for</u> Huang to return from a trip.',
+      zh:"他的两名助手静静地坐在椅子上，仿佛在等黄大年出差归来。",
+      use:"as if + were / 过去式：与事实相反的假设，写场景很有画面感。" }
+  ];
+
+  /*
+    每个短语 / 句型对应的课文段落（与上面数组顺序一一对应）。
+    第 1 段：7 个；第 2 段：4 个；第 3 段：3 个；第 4 段：4 个；第 5 段：5 个；
+    第 6 段：6 个；第 7 段：1 个；第 8 段：3 个；第 9 段：4 个；第 10 段：3 个；
+    第 11 段：2 个；第 12 段：2 个。
+  */
+  var PHRASE_PARA = [
+    1, 1, 1, 1, 1, 1, 1,
+    2, 2, 2, 2,
+    3, 3, 3,
+    4, 4, 4, 4,
+    5, 5, 5, 5, 5,
+    6, 6, 6, 6, 6, 6,
+    7,
+    8, 8, 8,
+    9, 9, 9, 9,
+    10, 10, 10,
+    11, 11,
+    12, 12
+  ];
+  var PATTERN_PARA = [1, 1, 2, 2, 4, 4, 6, 10];
+
+  /* ---------- 生成页面 ---------- */
+  var deck = document.getElementById('deck');
+
+  function el(cls, html) {
+    var s = document.createElement('section');
+    s.className = 'slide ' + cls;
+    if (html !== undefined) s.innerHTML = html;
+    deck.appendChild(s);
+    return s;
+  }
+
+  function head(sec, part) {
+    return '<div class="slide-head"><span class="sec">' + sec + '</span>' +
+           '<span class="part">' + part + '</span></div>';
+  }
+
+  /* 封面 */
+  el('cover',
+    '<h1>黄大年：把一切献给祖国' +
+    '<span class="sub">Huang Danian — A Scientist Who Gave Everything to His Motherland</span></h1>');
+
+  /* 第一部分 */
+  el('divider',
+    '<div class="d-num">01</div>' +
+    '<h2>高频搭配与短语</h2>' +
+    '<div class="d-en">KEY PHRASES</div>');
+
+  for (var i = 0; i < PHRASES.length; i += 4) {
+    var chunk = PHRASES.slice(i, i + 4);
+    var body = chunk.map(function (p, k) {
+      return '<div class="item">' +
+               '<div class="en">' + p.en + '</div>' +
+               '<div class="zh">' + p.zh +
+                 '<span class="tag">第 ' + PHRASE_PARA[i + k] + ' 段</span></div>' +
+               '<div class="ex">' + p.ex + '</div>' +
+             '</div>';
+    }).join('');
+    el('', head('高频搭配与短语', 'PART 1 · KEY PHRASES') +
+      '<div class="items">' + body + '</div>');
+  }
+
+  /* 第二部分 */
+  el('divider',
+    '<div class="d-num">02</div>' +
+    '<h2>值得背的 8 个句型</h2>' +
+    '<div class="d-en">SENTENCE PATTERNS</div>');
+
+  for (var j = 0; j < PATTERNS.length; j += 2) {
+    var pair = PATTERNS.slice(j, j + 2);
+    var pbody = pair.map(function (p, k) {
+      return '<div class="pat">' +
+               '<div class="p-en">' + p.en + '</div>' +
+               '<div class="p-zh">' + p.zh +
+                 '<span class="tag">第 ' + PATTERN_PARA[j + k] + ' 段</span></div>' +
+               '<div class="p-use"><b>用法：</b>' + p.use + '</div>' +
+             '</div>';
+    }).join('');
+    el('', head('值得背的 8 个句型', 'PART 2 · SENTENCE PATTERNS') +
+      '<div class="patterns">' + pbody + '</div>');
+  }
+
+  /* 结束页 */
+  el('end', '<div class="big-en">The End</div>');
+
+  /* ---------- 导航 ---------- */
+  var slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+  var idx = 0;
+  var counter = document.getElementById('counter');
+  var progress = document.getElementById('progress');
+
+  function render() {
+    slides.forEach(function (s, i) { s.classList.toggle('active', i === idx); });
+    counter.textContent = (idx + 1) + ' / ' + slides.length;
+    progress.style.width = ((idx + 1) / slides.length * 100) + '%';
+  }
+  function go(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    render();
+  }
+
+  document.getElementById('next').addEventListener('click', function () { go(idx + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(idx - 1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault(); go(idx + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault(); go(idx - 1);
+    } else if (e.key === 'Home') {
+      go(0);
+    } else if (e.key === 'End') {
+      go(slides.length - 1);
+    } else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen && document.exitFullscreen();
+      }
+    }
+  });
+
+  /* 手机：左右滑动翻页 */
+  var startX = null, startY = null;
+  deck.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  deck.addEventListener('touchend', function (e) {
+    if (startX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - startX;
+    var dy = t.clientY - startY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(idx + (dx < 0 ? 1 : -1));
+    startX = null;
+  }, { passive: true });
+
+  render();
+})();
+</script>
+</body>
+</html>
